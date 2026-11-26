@@ -19,17 +19,17 @@ public final class KloberTrimsClient implements ClientModInitializer {
 	public static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(KloberTrims.id("main"));
 
 	public static final KeyMapping OPEN_MENU = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-			"key.klobertrims.open", InputConstants.Type.KEYBOARD, InputConstants.KEY_K, CATEGORY));
+			"key.klobertrims.open", VersionKeyMapping.KEYBOARD_TYPE, InputConstants.KEY_K, CATEGORY));
 	public static final KeyMapping TOGGLE_ALL = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-			"key.klobertrims.toggle_all", InputConstants.Type.KEYBOARD, InputConstants.KEY_J, CATEGORY));
+			"key.klobertrims.toggle_all", VersionKeyMapping.KEYBOARD_TYPE, InputConstants.KEY_J, CATEGORY));
 	public static final KeyMapping TOGGLE_HELMET = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-			"key.klobertrims.toggle_helmet", InputConstants.Type.KEYBOARD, InputConstants.KEY_LBRACKET, CATEGORY));
+			"key.klobertrims.toggle_helmet", VersionKeyMapping.KEYBOARD_TYPE, InputConstants.KEY_LBRACKET, CATEGORY));
 	public static final KeyMapping TOGGLE_CHEST = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-			"key.klobertrims.toggle_chestplate", InputConstants.Type.KEYBOARD, InputConstants.KEY_RBRACKET, CATEGORY));
+			"key.klobertrims.toggle_chestplate", VersionKeyMapping.KEYBOARD_TYPE, InputConstants.KEY_RBRACKET, CATEGORY));
 	public static final KeyMapping TOGGLE_LEGGINGS = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-			"key.klobertrims.toggle_leggings", InputConstants.Type.KEYBOARD, InputConstants.KEY_SEMICOLON, CATEGORY));
+			"key.klobertrims.toggle_leggings", VersionKeyMapping.KEYBOARD_TYPE, InputConstants.KEY_SEMICOLON, CATEGORY));
 	public static final KeyMapping TOGGLE_BOOTS = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-			"key.klobertrims.toggle_boots", InputConstants.Type.KEYBOARD, InputConstants.KEY_APOSTROPHE, CATEGORY));
+			"key.klobertrims.toggle_boots", VersionKeyMapping.KEYBOARD_TYPE, InputConstants.KEY_APOSTROPHE, CATEGORY));
 
 	@Override
 	public void onInitializeClient() {
@@ -39,8 +39,8 @@ public final class KloberTrimsClient implements ClientModInitializer {
 
 	private static void tick(Minecraft client) {
 		while (OPEN_MENU.consumeClick()) {
-			if (client.player != null && client.gui.screen() == null) {
-				client.gui.setScreen(new TrimEditorScreen());
+			if (client.player != null) {
+				VersionScreenOpen.open(client, new TrimEditorScreen());
 			}
 		}
 		while (TOGGLE_ALL.consumeClick()) {

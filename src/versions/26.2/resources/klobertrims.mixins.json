@@ -1,0 +1,11 @@
+{
+  "required": true,
+  "package": "com.klober.klobertrims.mixin.client",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "AvatarRendererMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

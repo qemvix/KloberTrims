@@ -3,11 +3,27 @@ plugins {
 	id 'maven-publish'
 }
 
-version = project.mod_version
-group = project.maven_group
+// Build one independently compatible jar per requested Minecraft version:
+// ./gradlew build -Ptarget_minecraft=26.1 (repeat with 26.2 and 26.3)
+def targetMinecraft = providers.gradleProperty('target_minecraft').orElse(project.minecraft_version).get()
+def targets = [
+	'26.1': [api: '0.155.3+26.1.2', loader: '0.20.1', java: 25],
+	'26.2': [api: '0.161.0+26.2', loader: '0.20.1', java: 25],
+	'26.3': [api: '0.167.0+26.3', loader: '0.20.1', java: 25]
+]
+if (!targets.containsKey(targetMinecraft)) {
+	throw new GradleException("Unsupported target_minecraft '${targetMinecraft}'. Choose 26.1, 26.2 or 26.3.")
+}
+def target = targets[targetMinecraft]
+def versionSource = "src/versions/${targetMinecraft}"
+def minecraftRange = "~${targetMinecraft}"
+def minimumFabricLoader = '0.20.1'
+def buildVersion = project.mod_version
 
+group = project.maven_group
+version = buildVersion
 base {
-	archivesName = project.archives_base_name
+	archivesName = "${project.archives_base_name}-mc${targetMinecraft}"
 }
 
 repositories {
@@ -16,7 +32,6 @@ repositories {
 
 loom {
 	splitEnvironmentSourceSets()
-
 	mods {
 		"klobertrims" {
 			sourceSet sourceSets.main
@@ -25,29 +40,33 @@ loom {
 	}
 }
 
+sourceSets.client.java.srcDir("${versionSource}/client/java")
+sourceSets.client.resources.srcDir("${versionSource}/resources")
+
 dependencies {
-	minecraft "com.mojang:minecraft:${project.minecraft_version}"
-	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
-	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	minecraft "com.mojang:minecraft:${targetMinecraft}"
+	implementation "net.fabricmc:fabric-loader:${target.loader}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${target.api}"
 }
 
 processResources {
 	inputs.property "version", project.version
-
+	inputs.property "minecraft_range", minecraftRange
+	inputs.property "minimum_fabric_loader", minimumFabricLoader
 	filesMatching("fabric.mod.json") {
-		expand "version": project.version
+		expand "version": project.version, "minecraft_range": minecraftRange, "minimum_fabric_loader": minimumFabricLoader
 	}
 }
 
 tasks.withType(JavaCompile).configureEach {
-	it.options.release = 25
-	it.options.encoding = 'UTF-8'
+	options.release = target.java
+	options.encoding = 'UTF-8'
 }
 
 java {
 	withSourcesJar()
-	sourceCompatibility = JavaVersion.VERSION_25
-	targetCompatibility = JavaVersion.VERSION_25
+	sourceCompatibility = JavaVersion.toVersion(target.java)
+	targetCompatibility = JavaVersion.toVersion(target.java)
 }
 
 jar {

@@ -4,18 +4,19 @@ KloberTrims is a client-side Fabric mod that previews and renders cosmetic armor
 
 ## Supported versions
 
-| Minecraft | Status | Java | Fabric toolchain |
-| --- | --- | --- | --- |
-| **26.3** | Supported; build-verified | 25 | Loader 0.20.1, Fabric API 0.167.0+26.3, Loom 1.19.4 |
-| **1.21.11** | Not supported by this release | 21 | Requires a separate source/build target |
+| Minecraft | Status | Java | Fabric Loader | Fabric API |
+| --- | --- | --- | --- | --- |
+| **26.1** | Supported; build-verified | 25 | 0.20.1 | 0.155.3+26.1.2 |
+| **26.2** | Supported; build-verified | 25 | 0.20.1 | 0.161.0+26.2 |
+| **26.3** | Supported; build-verified | 25 | 0.20.1 | 0.167.0+26.3 |
 
-Do not install the 26.3 jar on Minecraft 1.21.11. Minecraft 26.3 and 1.21.11 have distinct rendering, GUI, palette and networking APIs, and the 26.3 sources do not compile against the 1.21.11 API. The 1.21.11 port is pending; this repository does not claim compatibility until a separate target has been implemented and verified.
+Each Minecraft release uses a separate jar. Install only the jar matching your game version.
 
 ## Features
 
 - Opens the editor with the **K** key by default. Use **Options → Controls → Key Binds → KloberTrims** to rebind it and the toggles.
 - Separate helmet, chestplate, leggings and boots settings.
-- Vanilla trim pattern icons and vanilla trim material icons, plus a custom color mode with an HSV picker and validated `#RRGGBB` input.
+- Vanilla trim pattern icons and material icons, plus a custom color mode with an HSV picker and validated `#RRGGBB` input. Minecraft 26.1 and 26.2 approximate a chosen custom color using the closest built-in trim material palette; 26.3 renders the selected color directly.
 - A live, skin-aware 3D player preview with equipped armor; moving the cursor over the preview rotates the model. Selecting a slot changes the focused piece label and shows current trim controls.
 - Disables controls for a worn piece that already has a real vanilla trim. That vanilla trim takes priority; KloberTrims will neither replace nor remove it.
 - Global overlay toggle and per-piece toggles.
@@ -23,24 +24,26 @@ Do not install the 26.3 jar on Minecraft 1.21.11. Minecraft 26.3 and 1.21.11 hav
 
 ## Build
 
-Install a JDK 25 and use the included Gradle wrapper:
+Install a JDK 25 and use the included Gradle wrapper. Build each target separately:
 
 ```sh
-./gradlew build
+./gradlew build -Ptarget_minecraft=26.1
+./gradlew build -Ptarget_minecraft=26.2
+./gradlew build -Ptarget_minecraft=26.3
 ```
 
-On Windows:
+On Windows, use `gradlew.bat` instead of `./gradlew`. The distributables are:
 
-```bat
-gradlew.bat build
-```
+- `build/libs/klobertrims-mc26.1-1.0.0.jar`
+- `build/libs/klobertrims-mc26.2-1.0.0.jar`
+- `build/libs/klobertrims-mc26.3-1.0.0.jar`
 
-The distributable is created at `build/libs/klobertrims-1.0.0.jar` (the version can be changed in `gradle.properties`). The sources jar is also emitted. Build and installation instructions in this release apply to Minecraft 26.3 only.
+The matching sources jars are emitted alongside them. The default target is 26.3 (`minecraft_version` in `gradle.properties`); override it with `-Ptarget_minecraft` as shown above.
 
 ## Install
 
-1. Install Fabric Loader for Minecraft 26.3 and add the matching Fabric API release.
-2. Copy `build/libs/klobertrims-1.0.0.jar` into the instance's `mods` directory.
+1. Install Fabric Loader and Fabric API matching your Minecraft version from the supported versions table.
+2. Download the corresponding `klobertrims-mc<version>-1.0.0.jar` release asset and place it in that instance's `mods` directory.
 3. Launch the game and press **K** to open the trim editor.
 
 ## Local configuration
@@ -76,7 +79,7 @@ Defaults are chosen outside Minecraft's commonly used movement/inventory control
 
 ## Version-specific API layout
 
-This release is a single Minecraft 26.3 target using the non-remapping Fabric Loom plugin and Mojang's non-obfuscated game classes. A 1.21.11 target cannot share the current GUI, client renderer, custom color palette mixin or payload registration sources. When implemented, it must use its own Loom remapping setup, mappings, dependencies, source set and version-specific Fabric metadata; do not try to make one binary span both versions.
+The project shares its common logic, networking and most client UI, while version-specific source sets handle Minecraft API differences in the trim renderer, custom palette integration, key input naming, screen opening and mixin configuration. The build produces a separate artifact with matching metadata and dependency configuration for each game version; one jar is not intended to span multiple Minecraft versions.
 
 ## License
 
