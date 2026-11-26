@@ -59,10 +59,11 @@ public final class KloberTrimsClient implements ClientModInitializer {
 		while (key.consumeClick()) {
 			edit(client, config -> {
 				TrimSelection current = config.get(slot);
+				boolean enable = !current.hasPattern() || !current.enabled();
 				if (!current.hasPattern()) {
 					current = TrimSelection.vanilla("minecraft:sentry", "minecraft:gold");
 				}
-				TrimSelection updated = current.withEnabled(!current.enabled());
+				TrimSelection updated = current.withEnabled(enable);
 				config.set(slot, updated);
 				message(client, updated.enabled()
 						? "klobertrims.toggle.piece_on"

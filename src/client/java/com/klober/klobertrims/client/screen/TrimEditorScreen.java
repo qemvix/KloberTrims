@@ -13,10 +13,7 @@ import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
@@ -97,7 +94,6 @@ public final class TrimEditorScreen extends Screen {
 					() -> selectPiece(slot),
 					() -> this.piece == slot
 			);
-			button.setTooltip(Tooltip.create(Component.translatable("klobertrims.screen.vanilla_priority")));
 			this.addRenderableWidget(button);
 			this.pieceButtons.add(button);
 		}
@@ -176,7 +172,7 @@ public final class TrimEditorScreen extends Screen {
 				40,
 				initialRgb,
 				rgb -> {
-					if (isLocked(this.piece) || !currentSelection().customColor()) {
+					if (!currentSelection().customColor()) {
 						return;
 					}
 					updateSelection(currentSelection().withCustomColor(rgb), false);
@@ -286,11 +282,7 @@ public final class TrimEditorScreen extends Screen {
 
 		graphics.text(this.font, Component.translatable("klobertrims.screen.title"), this.panelLeft + 8, this.panelTop + 8, 0xFFFFFF);
 
-		if (isLocked(this.piece)) {
-			graphics.text(this.font, Component.translatable("klobertrims.screen.vanilla_priority"), this.contentX, this.panelTop + 26, 0xFF6666);
-		} else {
-			graphics.text(this.font, Component.translatable("klobertrims.screen.pattern"), this.contentX, this.panelTop + 26, 0xAAAAAA);
-		}
+		graphics.text(this.font, Component.translatable("klobertrims.screen.pattern"), this.contentX, this.panelTop + 26, 0xAAAAAA);
 		graphics.text(this.font, Component.translatable("klobertrims.screen.material"), this.contentX, this.panelTop + 78, 0xAAAAAA);
 	}
 
@@ -316,36 +308,31 @@ public final class TrimEditorScreen extends Screen {
 	}
 
 	private void refreshWidgets() {
-		for (int i = 0; i < this.pieceButtons.size(); i++) {
-			ArmorSlot slot = ArmorSlot.values()[i];
-			this.pieceButtons.get(i).active = !isLocked(slot);
-		}
-		boolean locked = isLocked(this.piece);
 		TrimSelection selection = currentSelection();
 		for (IconButton button : this.patternButtons) {
-			button.active = !locked;
+			button.active = true;
 		}
 		for (IconButton button : this.materialButtons) {
-			button.active = !locked;
+			button.active = true;
 		}
 		if (this.customButton != null) {
-			this.customButton.active = !locked;
+			this.customButton.active = true;
 		}
 		if (this.enabledButton != null) {
-			this.enabledButton.active = !locked;
+			this.enabledButton.active = true;
 			this.enabledButton.setMessage(Component.translatable(selection.enabled() ? "klobertrims.screen.enabled" : "klobertrims.screen.disabled"));
 		}
 		if (this.applyAllButton != null) {
-			this.applyAllButton.active = !locked;
+			this.applyAllButton.active = true;
 		}
 		if (this.resetButton != null) {
-			this.resetButton.active = !locked;
+			this.resetButton.active = true;
 		}
 		if (this.picker != null) {
-			this.picker.active = !locked && selection.customColor();
+			this.picker.active = selection.customColor();
 		}
 		if (this.hexBox != null) {
-			boolean editable = !locked && selection.customColor();
+			boolean editable = selection.customColor();
 			this.hexBox.active = editable;
 			this.hexBox.setEditable(editable);
 		}
@@ -364,9 +351,6 @@ public final class TrimEditorScreen extends Screen {
 	}
 
 	private void selectPattern(String patternId) {
-		if (isLocked(this.piece)) {
-			return;
-		}
 		TrimSelection selection = currentSelection();
 		if (!selection.customColor() && selection.materialId().isBlank()) {
 			selection = selection.withVanillaMaterial("minecraft:gold");
@@ -375,9 +359,6 @@ public final class TrimEditorScreen extends Screen {
 	}
 
 	private void selectMaterial(String materialId) {
-		if (isLocked(this.piece)) {
-			return;
-		}
 		TrimSelection selection = currentSelection();
 		if (!selection.hasPattern()) {
 			selection = selection.withPattern("minecraft:sentry");
@@ -387,9 +368,6 @@ public final class TrimEditorScreen extends Screen {
 	}
 
 	private void selectCustom() {
-		if (isLocked(this.piece)) {
-			return;
-		}
 		TrimSelection selection = ensurePattern(currentSelection());
 		int rgb = selection.customColor() ? selection.rgb() : this.picker == null ? 0xFFFFFF : this.picker.rgb();
 		updateSelection(selection.withCustomColor(rgb), true);
@@ -397,27 +375,19 @@ public final class TrimEditorScreen extends Screen {
 	}
 
 	private void toggleEnabled() {
-		if (isLocked(this.piece)) {
-			return;
-		}
 		TrimSelection selection = currentSelection();
+		boolean enable = !selection.hasPattern() || !selection.enabled();
 		if (!selection.hasPattern()) {
 			selection = TrimSelection.vanilla("minecraft:sentry", "minecraft:gold");
 		}
-		updateSelection(selection.withEnabled(!selection.enabled()), true);
+		updateSelection(selection.withEnabled(enable), true);
 	}
 
 	private void applyToAll() {
-		if (isLocked(this.piece)) {
-			return;
-		}
 		KloberConfig config = currentConfig();
 		TrimSelection selection = currentSelection();
 		for (ArmorSlot slot : ArmorSlot.values()) {
-			// Preserve both the real vanilla trim priority and any saved cosmetic choice on locked slots.
-			if (!isLocked(slot)) {
-				config.set(slot, selection);
-			}
+			config.set(slot, selection);
 		}
 		this.dirty = true;
 		this.flush();
@@ -444,7 +414,7 @@ public final class TrimEditorScreen extends Screen {
 			}
 			return;
 		}
-		if (isLocked(this.piece) || !currentSelection().customColor()) {
+		if (!currentSelection().customColor()) {
 			if (this.hexBox != null) {
 				this.hexBox.setTextColor(0xFFAA55);
 			}
@@ -498,24 +468,6 @@ public final class TrimEditorScreen extends Screen {
 
 	private TrimSelection currentSelection() {
 		return currentConfig().get(this.piece);
-	}
-
-	private boolean isLocked(ArmorSlot slot) {
-		LocalPlayer player = this.minecraft == null ? null : this.minecraft.player;
-		if (player == null) {
-			return false;
-		}
-		ItemStack stack = player.getItemBySlot(equipmentSlot(slot));
-		return stack.get(DataComponents.TRIM) != null;
-	}
-
-	private static EquipmentSlot equipmentSlot(ArmorSlot slot) {
-		return switch (slot) {
-			case HELMET -> EquipmentSlot.HEAD;
-			case CHESTPLATE -> EquipmentSlot.CHEST;
-			case LEGGINGS -> EquipmentSlot.LEGS;
-			case BOOTS -> EquipmentSlot.FEET;
-		};
 	}
 
 	private static TrimSelection ensurePattern(TrimSelection selection) {

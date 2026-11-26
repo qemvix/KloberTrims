@@ -26,8 +26,8 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Turns a player's cosmetic selection into a temporary item stack with a trim component. The
- * original stack is never touched: the render state simply receives a copy, so inventory data,
- * durability, enchantments and real trims stay exactly as the server sent them.
+ * original stack is never touched: only a temporary render-state copy receives the cosmetic trim.
+ * This lets the cosmetic overlay appear regardless of whether the armor has a real trim.
  */
 public final class TrimRenderer {
 	private static final Map<Integer, Holder<TrimMaterial>> CUSTOM_MATERIALS = new ConcurrentHashMap<>();
@@ -49,10 +49,6 @@ public final class TrimRenderer {
 
 	private static ItemStack apply(ItemStack stack, ArmorSlot slot, KloberConfig config) {
 		if (stack == null || stack.isEmpty()) {
-			return stack;
-		}
-		// A real trim always wins. We never replace or hide data the server actually sent.
-		if (stack.get(DataComponents.TRIM) != null) {
 			return stack;
 		}
 		TrimSelection selection = config.get(slot);

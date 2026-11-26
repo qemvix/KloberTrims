@@ -17,8 +17,8 @@ Each Minecraft release uses a separate jar. Install only the jar matching your g
 - Opens the editor with the **K** key by default. Use **Options → Controls → Key Binds → KloberTrims** to rebind it and the toggles.
 - Separate helmet, chestplate, leggings and boots settings.
 - Vanilla trim pattern icons and material icons, plus a custom color mode with an HSV picker and validated `#RRGGBB` input. Minecraft 26.1 and 26.2 approximate a chosen custom color using the closest built-in trim material palette; 26.3 renders the selected color directly.
+- Cosmetic trims are applied to a temporary avatar render copy and can visually replace a real trim; armor item data is not changed.
 - A live, skin-aware 3D player preview with equipped armor; moving the cursor over the preview rotates the model. Selecting a slot changes the focused piece label and shows current trim controls.
-- Disables controls for a worn piece that already has a real vanilla trim. That vanilla trim takes priority; KloberTrims will neither replace nor remove it.
 - Global overlay toggle and per-piece toggles.
 - Optional sharing with other KloberTrims clients through the server-side relay described below.
 
@@ -34,16 +34,16 @@ Install a JDK 25 and use the included Gradle wrapper. Build each target separate
 
 On Windows, use `gradlew.bat` instead of `./gradlew`. The distributables are:
 
-- `build/libs/klobertrims-mc26.1-1.0.0.jar`
-- `build/libs/klobertrims-mc26.2-1.0.0.jar`
-- `build/libs/klobertrims-mc26.3-1.0.0.jar`
+- `build/libs/klobertrims-mc26.1-1.1.0.jar`
+- `build/libs/klobertrims-mc26.2-1.1.0.jar`
+- `build/libs/klobertrims-mc26.3-1.1.0.jar`
 
 The matching sources jars are emitted alongside them. The default target is 26.3 (`minecraft_version` in `gradle.properties`); override it with `-Ptarget_minecraft` as shown above.
 
 ## Install
 
 1. Install Fabric Loader and Fabric API matching your Minecraft version from the supported versions table.
-2. Download the corresponding `klobertrims-mc<version>-1.0.0.jar` release asset and place it in that instance's `mods` directory.
+2. Download the corresponding `klobertrims-mc<version>-1.1.0.jar` release asset and place it in that instance's `mods` directory.
 3. Launch the game and press **K** to open the trim editor.
 
 ## Local configuration
@@ -60,10 +60,6 @@ No trim packets are sent to vanilla-only clients. They see ordinary armor, and t
 
 As with all client-rendered cosmetics, only KloberTrims users can see the overlay. It provides no gameplay benefit and does not grant authority over server state.
 
-## Existing vanilla trims
-
-A real vanilla trim component always wins. KloberTrims checks the currently equipped piece and disables its editor controls while the real trim is present. Rendering also refuses to overlay any stack that contains a vanilla trim component. Removing or changing the real trim on the armor makes the cosmetic controls available again; KloberTrims does not alter the real trim.
-
 ## Keybind defaults
 
 | Action | Default |
@@ -79,7 +75,7 @@ Defaults are chosen outside Minecraft's commonly used movement/inventory control
 
 ## Version-specific API layout
 
-The project shares its common logic, networking and most client UI, while version-specific source sets handle Minecraft API differences in the trim renderer, custom palette integration, key input naming, screen opening and mixin configuration. The build produces a separate artifact with matching metadata and dependency configuration for each game version; one jar is not intended to span multiple Minecraft versions.
+Cosmetic overlays take precedence visually over a real armor trim, but are applied only to a temporary render-state copy; the actual item and its trim data are not changed. The project shares its common logic, networking and most client UI, while version-specific source sets handle Minecraft API differences in the trim renderer, custom palette integration, key input naming, screen opening and mixin configuration. The build produces a separate artifact with matching metadata and dependency configuration for each game version; one jar is not intended to span multiple Minecraft versions.
 
 ## License
 
