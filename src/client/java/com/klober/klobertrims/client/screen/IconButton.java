@@ -4,6 +4,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
@@ -51,10 +52,21 @@ public class IconButton extends AbstractWidget {
 
 	@Override
 	public void onClick(MouseButtonEvent event, boolean doubleClick) {
-		if (this.active && event.button() == 0) {
+		// AbstractWidget validates the primary mouse button before dispatching here. Its
+		// button index changed between supported Minecraft releases, so don't hard-code it.
+		if (this.active) {
+			this.onPress.run();
+		}
+	}
+
+	@Override
+	public boolean keyPressed(KeyEvent event) {
+		if (this.active && this.isFocused() && event.isConfirmation()) {
 			this.onPress.run();
 			playDownSound(Minecraft.getInstance().getSoundManager());
+			return true;
 		}
+		return super.keyPressed(event);
 	}
 
 	@Override

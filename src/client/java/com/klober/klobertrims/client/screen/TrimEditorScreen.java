@@ -269,7 +269,7 @@ public final class TrimEditorScreen extends Screen {
 		}
 
 		int labelY = this.previewY + this.previewHeight - 22;
-		graphics.centeredText(this.font, Component.translatable("klobertrims.slot." + this.piece.id()), this.previewX + this.previewWidth / 2, labelY, 0xFFFFFF);
+		graphics.centeredText(this.font, Component.translatable("klobertrims.slot." + this.piece.id()), this.previewX + this.previewWidth / 2, labelY, 0xFFFFFFFF);
 		TrimSelection selection = currentSelection();
 		String description;
 		if (selection.hasPattern()) {
@@ -278,12 +278,12 @@ public final class TrimEditorScreen extends Screen {
 		} else {
 			description = Component.translatable("klobertrims.screen.none").getString();
 		}
-		graphics.centeredText(this.font, description, this.previewX + this.previewWidth / 2, labelY + 10, 0xB0B0B0);
+		graphics.centeredText(this.font, description, this.previewX + this.previewWidth / 2, labelY + 10, 0xFFB0B0B0);
 
-		graphics.text(this.font, Component.translatable("klobertrims.screen.title"), this.panelLeft + 8, this.panelTop + 8, 0xFFFFFF);
+		graphics.text(this.font, Component.translatable("klobertrims.screen.title"), this.panelLeft + 8, this.panelTop + 8, 0xFFFFFFFF);
 
-		graphics.text(this.font, Component.translatable("klobertrims.screen.pattern"), this.contentX, this.panelTop + 26, 0xAAAAAA);
-		graphics.text(this.font, Component.translatable("klobertrims.screen.material"), this.contentX, this.panelTop + 78, 0xAAAAAA);
+		graphics.text(this.font, Component.translatable("klobertrims.screen.pattern"), this.contentX, this.panelTop + 26, 0xFFAAAAAA);
+		graphics.text(this.font, Component.translatable("klobertrims.screen.material"), this.contentX, this.panelTop + 78, 0xFFAAAAAA);
 	}
 
 	@Override
@@ -410,18 +410,18 @@ public final class TrimEditorScreen extends Screen {
 		}
 		if (!TrimSelection.isValidHex(text)) {
 			if (this.hexBox != null) {
-				this.hexBox.setTextColor(0xFF5555);
+				this.hexBox.setTextColor(0xFFFF5555);
 			}
 			return;
 		}
 		if (!currentSelection().customColor()) {
 			if (this.hexBox != null) {
-				this.hexBox.setTextColor(0xFFAA55);
+				this.hexBox.setTextColor(0xFFFFAA55);
 			}
 			return;
 		}
 		if (this.hexBox != null) {
-			this.hexBox.setTextColor(0xFFFFFF);
+			this.hexBox.setTextColor(0xFFFFFFFF);
 		}
 		int rgb = TrimSelection.parseHex(text);
 		updateSelection(currentSelection().withCustomColor(rgb), false);
@@ -455,7 +455,7 @@ public final class TrimEditorScreen extends Screen {
 			this.updatingHex = true;
 			this.hexBox.setValue(selection.colorHex());
 			this.updatingHex = false;
-			this.hexBox.setTextColor(0xFFFFFF);
+			this.hexBox.setTextColor(0xFFFFFFFF);
 		}
 	}
 

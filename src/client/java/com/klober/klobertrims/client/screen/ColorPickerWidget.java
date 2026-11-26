@@ -79,7 +79,8 @@ public class ColorPickerWidget extends AbstractWidget {
 
 	@Override
 	public void onClick(MouseButtonEvent event, boolean doubleClick) {
-		if (!this.active || event.button() != 0) {
+		// AbstractWidget has already validated the primary button; its index differs by game version.
+		if (!this.active) {
 			return;
 		}
 		this.dragging = true;

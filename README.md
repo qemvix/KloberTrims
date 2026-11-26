@@ -34,16 +34,16 @@ Install a JDK 25 and use the included Gradle wrapper. Build each target separate
 
 On Windows, use `gradlew.bat` instead of `./gradlew`. The distributables are:
 
-- `build/libs/klobertrims-mc26.1-1.1.0.jar`
-- `build/libs/klobertrims-mc26.2-1.1.0.jar`
-- `build/libs/klobertrims-mc26.3-1.1.0.jar`
+- `build/libs/klobertrims-mc26.1-1.1.1.jar`
+- `build/libs/klobertrims-mc26.2-1.1.1.jar`
+- `build/libs/klobertrims-mc26.3-1.1.1.jar`
 
 The matching sources jars are emitted alongside them. The default target is 26.3 (`minecraft_version` in `gradle.properties`); override it with `-Ptarget_minecraft` as shown above.
 
 ## Install
 
 1. Install Fabric Loader and Fabric API matching your Minecraft version from the supported versions table.
-2. Download the corresponding `klobertrims-mc<version>-1.1.0.jar` release asset and place it in that instance's `mods` directory.
+2. Download the corresponding `klobertrims-mc<version>-1.1.1.jar` release asset and place it in that instance's `mods` directory.
 3. Launch the game and press **K** to open the trim editor.
 
 ## Local configuration

@@ -4,6 +4,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
@@ -35,16 +36,27 @@ public class TextButton extends AbstractWidget {
 		}
 		graphics.fill(this.getX(), this.getY(), this.getRight(), this.getBottom(), background);
 		graphics.outline(this.getX(), this.getY(), this.getWidth(), this.getHeight(), isSelected ? 0xFFFFD966 : 0xFF6A6A6A);
-		int color = this.active ? 0xFFFFFF : 0x777777;
+		int color = this.active ? 0xFFFFFFFF : 0xFF777777;
 		graphics.centeredText(Minecraft.getInstance().font, this.getMessage(), this.getX() + this.getWidth() / 2, this.getY() + (this.getHeight() - 8) / 2, color);
 	}
 
 	@Override
 	public void onClick(MouseButtonEvent event, boolean doubleClick) {
-		if (this.active && event.button() == 0) {
+		// AbstractWidget validates the primary mouse button before dispatching here. Its
+		// button index changed between supported Minecraft releases, so don't hard-code it.
+		if (this.active) {
+			this.onPress.run();
+		}
+	}
+
+	@Override
+	public boolean keyPressed(KeyEvent event) {
+		if (this.active && this.isFocused() && event.isConfirmation()) {
 			this.onPress.run();
 			playDownSound(Minecraft.getInstance().getSoundManager());
+			return true;
 		}
+		return super.keyPressed(event);
 	}
 
 	@Override
