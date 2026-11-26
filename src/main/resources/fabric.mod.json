@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "klobertrims",
+  "version": "${version}",
+  "name": "KloberTrims",
+  "description": "Client-side cosmetic armor trims with a live preview editor and optional mod-to-mod sync.",
+  "authors": ["KloberTrims contributors"],
+  "contact": {
+    "homepage": "https://github.com/qemvix/KloberTrims",
+    "sources": "https://github.com/qemvix/KloberTrims"
+  },
+  "license": "MIT",
+  "icon": "assets/klobertrims/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.klober.klobertrims.KloberTrims"],
+    "client": ["com.klober.klobertrims.client.KloberTrimsClient"]
+  },
+  "mixins": [
+    {
+      "config": "klobertrims.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "fabric-api": "*",
+    "minecraft": ">=26.3 <26.4",
+    "java": ">=25"
+  }
+}
